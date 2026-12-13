@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es-CL">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#140f28">
+<title>Año Nuevo contigo · Una invitación de José</title>
+<style>
+:root{color-scheme:dark;--ink:#f9ebff;--muted:#ccb9dc;--pink:#ff92b6;--gold:#ffd691;--border:#53416d}
+*{box-sizing:border-box}body{margin:0;background:#140f28;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:28px 22px 32px}header,footer{font:700 .75rem/1.4 monospace;letter-spacing:.13em;color:var(--muted)}header{display:flex;justify-content:space-between;gap:12px;margin-bottom:20px}header span:first-child{color:var(--pink)}
+.hero{position:relative;border:2px solid var(--border);box-shadow:6px 6px #090612;background:#221739}.scene{display:block;width:100%;height:clamp(190px,35vw,350px);object-fit:cover;image-rendering:pixelated}
+.intro{text-align:center;padding:22px 18px 30px;background:linear-gradient(#291b41,#221739)}.date{color:var(--gold);font:700 .75rem monospace;letter-spacing:.18em;text-transform:uppercase}h1,h2,h3{font-family:ui-monospace,monospace;line-height:1.08}h1{font-size:clamp(2.35rem,7vw,5.35rem);letter-spacing:-.065em;margin:12px 0 10px;text-shadow:4px 4px #61335f}h1 em{color:var(--pink);font-style:normal}.intro p{margin:0 auto;max-width:480px;color:var(--muted)}
+section{margin-top:34px}h2{font-size:clamp(1.55rem,4vw,2.2rem);margin:0 0 15px}.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.plan{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--ink);background:#241a39;border:2px solid var(--border);padding:16px;min-height:180px;cursor:pointer;border-radius:0;font:inherit}.plan:hover,.plan[aria-pressed=true]{border-color:var(--pink);background:#352345}.plan strong{font:700 1.15rem monospace}.plan small{color:var(--muted);font-size:.91rem}.symbol{color:var(--gold);font:700 1.8rem monospace}.pick{margin-top:auto;color:var(--pink);font:700 .77rem monospace;padding-top:7px}.plan[aria-pressed=true] .pick{color:#fce1ad}
+.response{margin-top:18px;padding:16px;border:2px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px}.response p{margin:0;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:9px}.action{background:var(--pink);color:#24122c;padding:10px 13px;border:2px solid var(--pink);font:700 .85rem monospace;text-decoration:none;cursor:pointer;white-space:nowrap}.action.alt{background:transparent;color:var(--ink);border-color:var(--border)}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}[hidden]{display:none!important}footer{text-align:center;margin-top:27px}#status{min-height:1.6em;margin:6px 0 0;color:var(--gold);font-size:.85rem}
+@media(max-width:640px){main{padding:17px 14px}.plans{grid-template-columns:1fr}.plan{min-height:auto;display:grid;grid-template-columns:36px 1fr;gap:4px 10px}.symbol{grid-row:span 3}.response{align-items:flex-start;flex-direction:column}header{font-size:.65rem}}
+</style>
+<main>
+<header><span>♥ JOSÉ + TÚ</span><span>31 DIC 2026 → 2027</span></header>
+<div class="hero">
+<canvas class="scene" id="scene" width="256" height="94" role="img" aria-label="Dos personajes pixel art de la mano bajo fuegos artificiales"></canvas>
+<div class="intro"><div class="date">Jueves 31 de diciembre</div><h1>Año Nuevo <em>contigo</em></h1><p>Amor, quiero que el primer abrazo del 2027 sea contigo. Tú eliges el panorama y yo me encargo de preparar la noche. ♥</p></div>
+</div>
+<section aria-labelledby="plans-title">
+<h2 id="plans-title">¿Qué hacemos esa noche?</h2>
+<div class="plans">
+<button class="plan" type="button" data-plan="Cena y peli en casa" aria-pressed="false"><span class="symbol" aria-hidden="true">⌂</span><strong>Cena y peli en casa</strong><small>Cocinamos algo rico, elegimos una peli y brindamos en pijama.</small><span class="pick">Elegir panorama →</span></button>
+<button class="plan" type="button" data-plan="Picnic al atardecer" aria-pressed="false"><span class="symbol" aria-hidden="true">☼</span><strong>Picnic al atardecer</strong><small>Llevamos algo para picar, una mantita y nuestra playlist para despedir el año.</small><span class="pick">Elegir panorama →</span></button>
+<button class="plan" type="button" data-plan="Cena y paseo de noche" aria-pressed="false"><span class="symbol" aria-hidden="true">✦</span><strong>Cena y paseo de noche</strong><small>Nos arreglamos, salimos a comer y damos una vuelta para esperar las doce.</small><span class="pick">Elegir panorama →</span></button>
+</div>
+<div class="response" id="response" hidden>
+<p id="choice"></p>
+<div class="actions"><a class="action" id="whatsapp" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a><button class="action alt" id="copy" type="button">Copiar respuesta</button></div>
+</div>
+<p id="status" role="status"></p>
+</section>
+<footer>HECHO CON AMOR · JOSÉ ♥</footer>
+</main>
+<script>
+const ctx = document.querySelector('#scene').getContext('2d');
+const rect = (x,y,w,h,color) => {ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+['#1c1336','#291a46','#38234f','#4a2b58','#56335e'].forEach((c,i)=>rect(0,i*17,256,17,c));
+for(let i=0;i<103;i++){
+  const x=(i*73+i*i*11)%256,y=(i*31+i*i*7)%67;
+  rect(x,y,i%13===0?2:1,1,['#8b6494','#d7a4be','#ffe2c3'][i%3]);
+}
+function burst(x,y,r,color){
+  for(let ray=0;ray<16;ray++){
+    const a=ray*Math.PI/8;
+    for(const t of [.32,.48,.7,.9,1]){
+      const dx=Math.round(Math.cos(a)*r*t),dy=Math.round(Math.sin(a)*r*t);
+      rect(x+dx,y+dy,t===.7?2:1,1,color);
+    }
+  }
+  rect(x-1,y,3,1,'#fff1d0');rect(x,y-1,1,3,'#fff1d0');
+}
+burst(65,27,20,'#fc92ba');burst(191,29,21,'#ffd48c');burst(157,17,10,'#bb9cff');burst(101,35,10,'#e59dd1');
+for(let x=0;x<256;x+=7){
+  const h=4+(x*13)%19;
+  rect(x,78-h,6,h+5,'#291b42');
+  for(let y=81-h;y<77;y+=5)rect(x+2,y,1,1,x%3===0?'#e6a478':'#785374');
+}
+rect(0,79,256,15,'#1a122c');rect(0,79,256,1,'#725178');
+for(let x=0;x<256;x+=11)rect(x,84+(x%6),5,1,'#342346');
+function sprite(x,y,map,palette){
+  map.forEach((line,j)=>[...line].forEach((key,i)=>{if(palette[key])rect(x+i*2,y+j*2,2,2,palette[key])}));
+}
+sprite(101,48,[
+'..HHHH....','.HHHHHH...','.HSSSSH...','.HSSSSH...','..SDSD....','..SSSS....','...SS.....',
+'..BBBB....','.BBBBBB...','.BBBBBBB..','.SBBBBS.SS','..BBBB....','..BBBB....','..PPPP....','..PPPP....','..P..P....','..D..D....'
+],{H:'#3f273c',S:'#efb389',D:'#27192e',B:'#9886dc',P:'#534776'});
+sprite(133,48,[
+'..HHHH....','.HHHHHH...','.HSSSHH...','.HSSSHH...','..DSDHH...','..SSSHH...','..HSHHH...',
+'..RRRHH...','.RRRRRH...','SSRRRRH...','..RRRRR...','..RRRRR...','..RRRRR...','...S.S....','...S.S....','...D.D....'
+],{H:'#593147',S:'#efb389',D:'#321f3a',R:'#ea86b1'});
+rect(119,66,16,2,'#efb389');
+sprite(123,36,['.RR.RR.','RRRRRRR','RRRRRRR','.RRRRR.','..RRR..','...R...'],{R:'#ff9cbe'});
+const cards = [...document.querySelectorAll('.plan')];
+const response = document.querySelector('#response');
+const status = document.querySelector('#status');
+let message = '';
+for(const card of cards){
+  card.addEventListener('click',()=>{
+    for(const item of cards){
+      item.setAttribute('aria-pressed',String(item===card));
+      item.querySelector('.pick').textContent = item===card?'✓ Elegido':'Elegir panorama →';
+    }
+    const plan = card.dataset.plan;
+    message = '¡Sí, amor! Para Año Nuevo elijo ' + plan.toLowerCase() + '. Nos vemos para recibir el 2027 juntos. ♥';
+    document.querySelector('#choice').textContent = 'Elegiste ' + plan + '. ¡Mándame tu respuesta!';
+    document.querySelector('#whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(message);
+    status.textContent = '';
+    response.hidden = false;
+  });
+}
+document.querySelector('#copy').addEventListener('click',async()=>{
+  try{
+    await navigator.clipboard.writeText(message);
+    status.textContent = 'Respuesta copiada. Ya puedes pegarla en el chat.';
+  }catch{
+    status.textContent = message;
+  }
+});
+</script>
+</html>
