@@ -29,11 +29,11 @@ section{margin-top:34px}h2{font-size:clamp(1.55rem,4vw,2.2rem);margin:0 0 15px}.
 </section>
 <section id="panoramas" aria-labelledby="plans-title" hidden>
 <p class="win">♥ Invitación desbloqueada</p>
-<h2 id="plans-title" tabindex="-1">¿Qué hacemos esa noche?</h2>
+<h2 id="plans-title" tabindex="-1">¿Qué hacemos en Santiago?</h2>
 <div class="plans">
-<button class="plan" type="button" data-plan="Cena y peli en casa" aria-pressed="false"><span class="symbol" aria-hidden="true">⌂</span><strong>Cena y peli en casa</strong><small>Cocinamos algo rico, elegimos una peli y brindamos en pijama.</small><span class="pick">Elegir panorama →</span></button>
-<button class="plan" type="button" data-plan="Picnic al atardecer" aria-pressed="false"><span class="symbol" aria-hidden="true">☼</span><strong>Picnic al atardecer</strong><small>Llevamos algo para picar, una mantita y nuestra playlist para despedir el año.</small><span class="pick">Elegir panorama →</span></button>
-<button class="plan" type="button" data-plan="Cena y paseo de noche" aria-pressed="false"><span class="symbol" aria-hidden="true">✦</span><strong>Cena y paseo de noche</strong><small>Nos arreglamos, salimos a comer y damos una vuelta para esperar las doce.</small><span class="pick">Elegir panorama →</span></button>
+<button class="plan" type="button" data-plan="Lastarria y Torre Entel" aria-pressed="false"><span class="symbol" aria-hidden="true">⌂</span><strong>Lastarria y Torre Entel</strong><small>Cenamos en Lastarria y después vamos a la Alameda a recibir el 2027 con el espectáculo de drones y fuegos artificiales.</small><span class="pick">Elegir panorama →</span></button>
+<button class="plan" type="button" data-plan="Cena en Barrio Italia" aria-pressed="false"><span class="symbol" aria-hidden="true">☼</span><strong>Cena en Barrio Italia</strong><small>Reservamos una mesa donde haya servicio esa noche, paseamos por el barrio y volvemos a brindar juntos a medianoche.</small><span class="pick">Elegir panorama →</span></button>
+<button class="plan" type="button" data-plan="Año Nuevo en casa" aria-pressed="false"><span class="symbol" aria-hidden="true">✦</span><strong>Año Nuevo en casa</strong><small>Cocinamos algo rico, ponemos nuestra playlist y vemos el show de la Torre Entel desde el sillón.</small><span class="pick">Elegir panorama →</span></button>
 </div>
 <div class="response" id="response" hidden>
 <p id="choice"></p>
@@ -103,6 +103,22 @@ let velocity = 0;
 let previous = 0;
 let spawnIn = 1.75;
 let obstacles = [];
+let reunionStart;
+let reunion = 0;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const jose = [
+  '..HHHH....','.HHHHHH...','.HSSSSH...','.HSSSSH...','..SDSD....','..SSSS....',
+  '...SS.....','..BBBB....','.BBBBBB...','.BBBBBB...','.SBBBBS...','..BBBB....',
+  '..BBBB....','..PPPP....','..P..P....','..D..D....'
+];
+const joseColors = {H:'#3f273c',S:'#efb389',D:'#27192e',B:'#9886dc',P:'#534776'};
+const heart = ['.RR.RR.','RRRRRRR','RRRRRRR','.RRRRR.','..RRR..','...R...'];
+
+function drawSprite(x,y,art,colors,mirror=false){
+  art.forEach((line,row)=>[...line].forEach((key,col)=>{
+    if(colors[key])block(x+(mirror?line.length-1-col:col)*2,y+row*2,2,2,colors[key]);
+  }));
+}
 
 function block(x,y,w,h,color){
   game.fillStyle = color;
@@ -125,14 +141,38 @@ function drawTrack(){
     block(x+5,ground-h,2,h,'#ffd691');
     block(x-1,ground-h+4,14,2,'#ffd691');
   }
-  maria.forEach((line,y)=>[...line].forEach((key,x)=>{
-    if(mariaColors[key])block(playerX+x*2,ground-32-height+y*2,2,2,mariaColors[key]);
-  }));
-  if(state==='won'){
-    game.fillStyle='#ffd691';
-    game.font='bold 13px monospace';
-    game.fillText('¡100 PUNTOS!',108,51);
+  const finishing = state==='reunion' || state==='won';
+  const mariaX = finishing ? playerX+(150-playerX)*Math.min(1,reunion/.72) : playerX;
+  drawSprite(mariaX,ground-32-height,maria,mariaColors,true);
+  if(finishing){
+    drawSprite(159,ground-32,jose,joseColors);
+    if(reunion>=.72){
+      block(161,ground-23,2,2,'#ff9cbe');
+      drawSprite(154,reducedMotion?42:44-Math.round(Math.min(1,(reunion-.72)/.6)*8),heart,{R:'#ff9cbe'});
+      game.fillStyle='#ffd691';
+      game.font='bold 11px monospace';
+      game.textAlign='center';
+      game.fillText('EL PRIMER BESITO DEL 2027',160,25);
+      game.textAlign='start';
+    }
   }
+}
+
+function animateReunion(time){
+  reunionStart ??= time;
+  reunion = reducedMotion ? 1.4 : (time-reunionStart)/1000;
+  drawTrack();
+  if(reunion<1.45 && !reducedMotion){
+    requestAnimationFrame(animateReunion);
+    return;
+  }
+  state = 'won';
+  gameStatus.textContent = '¡Llegaste a José Manuel! La invitación está desbloqueada.';
+  jumpButton.disabled = false;
+  jumpButton.textContent = 'Ver panoramas';
+  panoramas.hidden = false;
+  document.querySelector('#plans-title').focus({preventScroll:true});
+  document.querySelector('#plans-title').scrollIntoView({block:'nearest'});
 }
 
 function update(time){
@@ -154,11 +194,13 @@ function update(time){
   obstacles = obstacles.filter(obstacle=>obstacle.x>-15);
   const hit = obstacles.some(({x,h})=>x<playerX+14 && x+12>playerX+5 && height<h-2);
   if(points===100){
-    state = 'won';
-    gameStatus.textContent = '¡Llegaste a los 100 puntos!';
-    jumpButton.textContent = 'Ver panoramas';
-    panoramas.hidden = false;
-    document.querySelector('#plans-title').focus();
+    state = 'reunion';
+    obstacles = [];
+    height = 0;
+    jumpButton.disabled = true;
+    jumpButton.textContent = '¡100 puntos!';
+    gameStatus.textContent = 'José Manuel te espera al final de la pista.';
+    requestAnimationFrame(animateReunion);
   }else if(hit){
     state = 'lost';
     jumpButton.textContent = 'Volver a jugar';
@@ -169,6 +211,7 @@ function update(time){
 }
 
 function play(){
+  if(state==='reunion')return;
   if(state==='won'){
     document.querySelector('#plans-title').focus();
     return;
