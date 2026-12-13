@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#140f28">
-<title>Año Nuevo contigo · Una invitación de José</title>
+<title>Año Nuevo contigo · Una invitación de José Manuel</title>
 <style>
 :root{color-scheme:dark;--ink:#f9ebff;--muted:#ccb9dc;--pink:#ff92b6;--gold:#ffd691;--border:#53416d}
 *{box-sizing:border-box}body{margin:0;background:#140f28;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
@@ -14,15 +14,22 @@ main{max-width:1040px;margin:auto;padding:28px 22px 32px}header,footer{font:700 
 section{margin-top:34px}h2{font-size:clamp(1.55rem,4vw,2.2rem);margin:0 0 15px}.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.plan{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--ink);background:#241a39;border:2px solid var(--border);padding:16px;min-height:180px;cursor:pointer;border-radius:0;font:inherit}.plan:hover,.plan[aria-pressed=true]{border-color:var(--pink);background:#352345}.plan strong{font:700 1.15rem monospace}.plan small{color:var(--muted);font-size:.91rem}.symbol{color:var(--gold);font:700 1.8rem monospace}.pick{margin-top:auto;color:var(--pink);font:700 .77rem monospace;padding-top:7px}.plan[aria-pressed=true] .pick{color:#fce1ad}
 .response{margin-top:18px;padding:16px;border:2px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px}.response p{margin:0;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:9px}.action{background:var(--pink);color:#24122c;padding:10px 13px;border:2px solid var(--pink);font:700 .85rem monospace;text-decoration:none;cursor:pointer;white-space:nowrap}.action.alt{background:transparent;color:var(--ink);border-color:var(--border)}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}[hidden]{display:none!important}footer{text-align:center;margin-top:27px}#status{min-height:1.6em;margin:6px 0 0;color:var(--gold);font-size:.85rem}
 @media(max-width:640px){main{padding:17px 14px}.plans{grid-template-columns:1fr}.plan{min-height:auto;display:grid;grid-template-columns:36px 1fr;gap:4px 10px}.symbol{grid-row:span 3}.response{align-items:flex-start;flex-direction:column}header{font-size:.65rem}}
+.game{margin-top:28px}.game-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.score{font:700 1rem monospace;color:var(--gold);white-space:nowrap}.track{width:100%;display:block;image-rendering:pixelated;border:2px solid var(--border);background:#241a39;touch-action:manipulation;cursor:pointer}.game-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px}.game-controls p{margin:0;color:var(--muted)}.game-controls .action{min-height:44px}.win{color:var(--gold);margin:0 0 10px;font-weight:700}@media(max-width:640px){header{flex-wrap:wrap}.game-head h2{font-size:1.25rem}}
 </style>
 <main>
-<header><span>♥ JOSÉ + TÚ</span><span>31 DIC 2026 → 2027</span></header>
+<header><span>♥ JOSÉ MANUEL + MARÍA DE LOS ÁNGELES</span><span>31 DIC 2026 → 2027</span></header>
 <div class="hero">
 <canvas class="scene" id="scene" width="256" height="94" role="img" aria-label="Dos personajes pixel art de la mano bajo fuegos artificiales"></canvas>
-<div class="intro"><div class="date">Jueves 31 de diciembre</div><h1>Año Nuevo <em>contigo</em></h1><p>Amor, quiero que el primer abrazo del 2027 sea contigo. Tú eliges el panorama y yo me encargo de preparar la noche. ♥</p></div>
+<div class="intro"><div class="date">Jueves 31 de diciembre</div><h1>Año Nuevo <em>contigo</em></h1><p>María de los Ángeles, quiero que el primer abrazo del 2027 sea contigo. Tengo una invitación para ti, pero primero tienes que llegar a los 100 puntos. ♥</p></div>
 </div>
-<section aria-labelledby="plans-title">
-<h2 id="plans-title">¿Qué hacemos esa noche?</h2>
+<section class="game" aria-labelledby="game-title">
+<div class="game-head"><h2 id="game-title">Corre hacia el 2027</h2><span class="score" id="score">0 / 100</span></div>
+<canvas class="track" id="track" width="320" height="112" aria-label="Pista pixel art. Usa Espacio, flecha arriba o el botón para saltar." role="img"></canvas>
+<div class="game-controls"><button class="action" id="jump" type="button">Jugar</button><p id="game-status" role="status">Salta los obstáculos con Espacio, ↑ o tocando la pista.</p></div>
+</section>
+<section id="panoramas" aria-labelledby="plans-title" hidden>
+<p class="win">♥ Invitación desbloqueada</p>
+<h2 id="plans-title" tabindex="-1">¿Qué hacemos esa noche?</h2>
 <div class="plans">
 <button class="plan" type="button" data-plan="Cena y peli en casa" aria-pressed="false"><span class="symbol" aria-hidden="true">⌂</span><strong>Cena y peli en casa</strong><small>Cocinamos algo rico, elegimos una peli y brindamos en pijama.</small><span class="pick">Elegir panorama →</span></button>
 <button class="plan" type="button" data-plan="Picnic al atardecer" aria-pressed="false"><span class="symbol" aria-hidden="true">☼</span><strong>Picnic al atardecer</strong><small>Llevamos algo para picar, una mantita y nuestra playlist para despedir el año.</small><span class="pick">Elegir panorama →</span></button>
@@ -34,7 +41,7 @@ section{margin-top:34px}h2{font-size:clamp(1.55rem,4vw,2.2rem);margin:0 0 15px}.
 </div>
 <p id="status" role="status"></p>
 </section>
-<footer>HECHO CON AMOR · JOSÉ ♥</footer>
+<footer>HECHO CON AMOR · JOSÉ MANUEL ♥</footer>
 </main>
 <script>
 const ctx = document.querySelector('#scene').getContext('2d');
@@ -75,6 +82,120 @@ sprite(133,48,[
 ],{H:'#593147',S:'#efb389',D:'#321f3a',R:'#ea86b1'});
 rect(119,66,16,2,'#efb389');
 sprite(123,36,['.RR.RR.','RRRRRRR','RRRRRRR','.RRRRR.','..RRR..','...R...'],{R:'#ff9cbe'});
+const track = document.querySelector('#track');
+const game = track.getContext('2d');
+const score = document.querySelector('#score');
+const jumpButton = document.querySelector('#jump');
+const gameStatus = document.querySelector('#game-status');
+const panoramas = document.querySelector('#panoramas');
+const ground = 91;
+const playerX = 44;
+const maria = [
+  '..HHHH....','.HHHHHH...','.HSSSHH...','.HSSSHH...','..DSDHH...','..SSSHH...',
+  '..HSHHH...','..RRRHH...','.RRRRRH...','.SRRRRH...','..RRRRR...','..RRRRR...',
+  '..RRRRR...','...S.S....','...S.S....','...D.D....'
+];
+const mariaColors = {H:'#593147',S:'#efb389',D:'#321f3a',R:'#ea86b1'};
+let state = 'ready';
+let elapsed = 0;
+let height = 0;
+let velocity = 0;
+let previous = 0;
+let spawnIn = 1.75;
+let obstacles = [];
+
+function block(x,y,w,h,color){
+  game.fillStyle = color;
+  game.fillRect(Math.round(x),Math.round(y),w,h);
+}
+
+function drawTrack(){
+  block(0,0,320,112,'#211638');
+  block(0,65,320,26,'#37254c');
+  for(let i=0;i<38;i++){
+    const x = ((i*97)%320 - Math.floor(elapsed*10)%320 + 320)%320;
+    block(x,(i*23)%60,i%7===0?2:1,1,i%3===0?'#ffd691':'#9e79ad');
+  }
+  block(0,ground,320,21,'#170e29');
+  block(0,ground,320,2,'#a075a1');
+  for(let i=0;i<12;i++) block((i*31-Math.floor(elapsed*105)%31+320)%320,102,11,1,'#583959');
+  for(const {x,h} of obstacles){
+    block(x,ground-h,12,h,'#eaa56d');
+    block(x+2,ground-h+2,8,h-2,'#7b485e');
+    block(x+5,ground-h,2,h,'#ffd691');
+    block(x-1,ground-h+4,14,2,'#ffd691');
+  }
+  maria.forEach((line,y)=>[...line].forEach((key,x)=>{
+    if(mariaColors[key])block(playerX+x*2,ground-32-height+y*2,2,2,mariaColors[key]);
+  }));
+  if(state==='won'){
+    game.fillStyle='#ffd691';
+    game.font='bold 13px monospace';
+    game.fillText('¡100 PUNTOS!',108,51);
+  }
+}
+
+function update(time){
+  const dt = previous ? Math.min((time-previous)/1000,.04) : 0;
+  previous = time;
+  elapsed += dt;
+  const points = Math.min(100,Math.floor(elapsed*5));
+  score.textContent = points + ' / 100';
+  if(height>0 || velocity>0){
+    height = Math.max(0,height+velocity*dt);
+    velocity = height>0 ? velocity-650*dt : 0;
+  }
+  spawnIn -= dt;
+  if(spawnIn<=0){
+    obstacles.push({x:320,h:points%2===0?15:21});
+    spawnIn = 1.65+(points%3)*.18;
+  }
+  for(const obstacle of obstacles) obstacle.x -= (110+points*.55)*dt;
+  obstacles = obstacles.filter(obstacle=>obstacle.x>-15);
+  const hit = obstacles.some(({x,h})=>x<playerX+14 && x+12>playerX+5 && height<h-2);
+  if(points===100){
+    state = 'won';
+    gameStatus.textContent = '¡Llegaste a los 100 puntos!';
+    jumpButton.textContent = 'Ver panoramas';
+    panoramas.hidden = false;
+    document.querySelector('#plans-title').focus();
+  }else if(hit){
+    state = 'lost';
+    jumpButton.textContent = 'Volver a jugar';
+    gameStatus.textContent = 'Llegaste a ' + points + ' puntos. ¡Inténtalo de nuevo!';
+  }
+  drawTrack();
+  if(state==='running')requestAnimationFrame(update);
+}
+
+function play(){
+  if(state==='won'){
+    document.querySelector('#plans-title').focus();
+    return;
+  }
+  if(state!=='running'){
+    state = 'running';
+    elapsed = height = velocity = previous = 0;
+    spawnIn = .1;
+    obstacles = [];
+    score.textContent = '0 / 100';
+    jumpButton.textContent = 'Saltar';
+    gameStatus.textContent = 'Salta cuando los obstáculos se acerquen a María.';
+    requestAnimationFrame(update);
+  }else if(height===0 && velocity===0){
+    velocity = 215;
+  }
+}
+jumpButton.addEventListener('click',play);
+track.addEventListener('pointerdown',play);
+document.addEventListener('keydown',event=>{
+  if(state==='won' || event.repeat || (event.code!=='Space' && event.code!=='ArrowUp'))return;
+  if(event.code==='Space' && event.target===jumpButton)return;
+  if(event.target.closest('button,a,input,textarea,select') && event.target!==jumpButton)return;
+  event.preventDefault();
+  play();
+});
+drawTrack();
 const cards = [...document.querySelectorAll('.plan')];
 const response = document.querySelector('#response');
 const status = document.querySelector('#status');
