@@ -15,9 +15,16 @@ section{margin-top:34px}h2{font-size:clamp(1.55rem,4vw,2.2rem);margin:0 0 15px}.
 .response{margin-top:18px;padding:16px;border:2px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px}.response p{margin:0;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:9px}.action{background:var(--pink);color:#24122c;padding:10px 13px;border:2px solid var(--pink);font:700 .85rem monospace;text-decoration:none;cursor:pointer;white-space:nowrap}.action.alt{background:transparent;color:var(--ink);border-color:var(--border)}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}[hidden]{display:none!important}footer{text-align:center;margin-top:27px}#status{min-height:1.6em;margin:6px 0 0;color:var(--gold);font-size:.85rem}
 @media(max-width:640px){main{padding:17px 14px}.plans{grid-template-columns:1fr}.plan{min-height:auto;display:grid;grid-template-columns:36px 1fr;gap:4px 10px}.symbol{grid-row:span 3}.response{align-items:flex-start;flex-direction:column}header{font-size:.65rem}}
 .game{margin-top:28px}.game-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.score{font:700 1rem monospace;color:var(--gold);white-space:nowrap}.track{width:100%;display:block;image-rendering:pixelated;border:2px solid var(--border);background:#241a39;touch-action:manipulation;cursor:pointer}.game-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px}.game-controls p{margin:0;color:var(--muted)}.game-controls .action{min-height:44px}.win{color:var(--gold);margin:0 0 10px;font-weight:700}@media(max-width:640px){header{flex-wrap:wrap}.game-head h2{font-size:1.25rem}}
+
+body{position:relative;isolation:isolate}
+.heart-field{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.pixel-heart{position:absolute;left:var(--x);top:var(--y);width:var(--size);aspect-ratio:9/8;color:var(--color);background:currentColor;opacity:var(--opacity);clip-path:polygon(0 12.5%,11.1% 12.5%,11.1% 0,33.3% 0,33.3% 12.5%,44.4% 12.5%,44.4% 25%,55.6% 25%,55.6% 12.5%,66.7% 12.5%,66.7% 0,88.9% 0,88.9% 12.5%,100% 12.5%,100% 50%,88.9% 50%,88.9% 62.5%,77.8% 62.5%,77.8% 75%,66.7% 75%,66.7% 87.5%,55.6% 87.5%,55.6% 100%,44.4% 100%,44.4% 87.5%,33.3% 87.5%,33.3% 75%,22.2% 75%,22.2% 62.5%,11.1% 62.5%,11.1% 50%,0 50%)}
+header{align-items:center;flex-wrap:wrap}.music{background:#271a3c;border:1px solid #775483;color:var(--ink);font:700 .73rem monospace;cursor:pointer;padding:8px 10px;min-height:40px}.music[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+@media(max-width:640px){.pixel-heart{width:calc(var(--size)*.6)}}
 </style>
+<div class="heart-field" id="heart-field" aria-hidden="true"></div>
 <main>
-<header><span>♥ JOSÉ MANUEL + MARÍA DE LOS ÁNGELES</span><span>31 DIC 2026 → 2027</span></header>
+<header><span>♥ JOSÉ MANUEL + MARÍA DE LOS ÁNGELES</span><span>31 DIC 2026 → 2027</span><button type="button" class="music" id="music" aria-label="Música 8-bit" aria-pressed="false">♫ Activar música</button></header>
 <div class="hero">
 <canvas class="scene" id="scene" width="256" height="94" role="img" aria-label="Dos personajes pixel art de la mano bajo fuegos artificiales"></canvas>
 <div class="intro"><div class="date">Jueves 31 de diciembre</div><h1>Año Nuevo <em>contigo</em></h1><p>María de los Ángeles, quiero que el primer abrazo del 2027 sea contigo. Tengo una invitación para ti, pero primero tienes que llegar a los 100 puntos. ♥</p></div>
@@ -44,6 +51,91 @@ section{margin-top:34px}h2{font-size:clamp(1.55rem,4vw,2.2rem);margin:0 0 15px}.
 <footer>HECHO CON AMOR · JOSÉ MANUEL ♥</footer>
 </main>
 <script>
+const heartField = document.querySelector('#heart-field');
+for(const [i,y] of [8,19,28,38,47,57,69,83,94].entries()){
+  for(const side of [0,1]){
+    const decoration = document.createElement('span');
+    decoration.className = 'pixel-heart';
+    const offset = [1.2,4.2,2.5][(i+side)%3];
+    decoration.style.setProperty('--x',side ? `calc(100% - ${offset}% - var(--size))` : offset+'%');
+    decoration.style.setProperty('--y',(y+(side?3:0))+'%');
+    decoration.style.setProperty('--size',[14,24,18,27][(i+side)%4]+'px');
+    decoration.style.setProperty('--color',['#ff92b6','#b494ff','#ffd691'][(i+side)%3]);
+    decoration.style.setProperty('--opacity',i%2===0?'.62':'.36');
+    heartField.append(decoration);
+  }
+}
+
+const musicButton = document.querySelector('#music');
+const AudioEngine = window.AudioContext || window.webkitAudioContext;
+const melody = [
+  76,0,79,81,79,76,74,0,72,0,74,76,79,0,76,0,
+  77,0,81,84,81,79,77,0,76,0,79,76,74,0,72,0
+];
+const bass = [48,55,57,52,53,60,55,47];
+const beat = .19;
+let audio;
+let musicBus;
+let musicTimer;
+let step = 0;
+let nextNote = 0;
+
+function tone(note,time,duration,volume){
+  const oscillator = audio.createOscillator();
+  const envelope = audio.createGain();
+  oscillator.type = 'square';
+  oscillator.frequency.value = 440 * 2 ** ((note-69)/12);
+  envelope.gain.setValueAtTime(0,time);
+  envelope.gain.linearRampToValueAtTime(volume,time+.01);
+  envelope.gain.exponentialRampToValueAtTime(.001,time+duration);
+  oscillator.connect(envelope).connect(musicBus);
+  oscillator.start(time);
+  oscillator.stop(time+duration+.01);
+}
+
+function scheduleMusic(){
+  if(nextNote<audio.currentTime)nextNote = audio.currentTime+.025;
+  while(nextNote<audio.currentTime+.16){
+    const note = melody[step%melody.length];
+    if(note)tone(note,nextNote,beat*.86,.055);
+    if(step%4===0)tone(bass[Math.floor(step/4)%bass.length],nextNote,beat*1.8,.021);
+    step++;
+    nextNote += beat;
+  }
+}
+
+musicButton.disabled = !AudioEngine;
+musicButton.addEventListener('click',async()=>{
+  if(musicTimer!==undefined){
+    clearInterval(musicTimer);
+    musicTimer = undefined;
+    musicBus.gain.setTargetAtTime(0,audio.currentTime,.015);
+    musicButton.setAttribute('aria-pressed','false');
+    musicButton.textContent = '♫ Activar música';
+    return;
+  }
+  musicButton.disabled = true;
+  try{
+    if(!audio){
+      audio = new AudioEngine();
+      musicBus = audio.createGain();
+      musicBus.gain.value = 0;
+      musicBus.connect(audio.destination);
+    }
+    await audio.resume();
+    musicBus.gain.setTargetAtTime(1,audio.currentTime,.03);
+    nextNote = audio.currentTime+.04;
+    scheduleMusic();
+    musicTimer = setInterval(scheduleMusic,60);
+    musicButton.setAttribute('aria-pressed','true');
+    musicButton.textContent = '♫ Silenciar música';
+  }catch{
+    musicButton.textContent = '♫ Volver a intentar';
+  }finally{
+    musicButton.disabled = false;
+  }
+});
+
 const ctx = document.querySelector('#scene').getContext('2d');
 const rect = (x,y,w,h,color) => {ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
 ['#1c1336','#291a46','#38234f','#4a2b58','#56335e'].forEach((c,i)=>rect(0,i*17,256,17,c));
